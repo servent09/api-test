@@ -1,3 +1,6 @@
+import requests
+import pytest
+
 def test_get_post_1(http_get):
     resp = http_get("/posts/1")
 
@@ -16,6 +19,7 @@ def test_get_post_not_exist(http_get):
     data =resp.json()
     assert data =={}
 
+# GET 重复调用只验证读稳定（repeatable），不验证写幂等（idempotent 指写操作重复无副作用）
 def test_get_post_1_is_repeatable(http_get):
     first_resp = http_get("/posts/1")
     second_resp = http_get("/posts/1")
@@ -31,3 +35,7 @@ def test_get_user_1(http_get):
     data = resp.json()
     assert isinstance(data,dict)
     assert data["id"] == 1
+
+def test_get_post_timeout(http_get):
+    with pytest.raises(requests.exceptions.Timeout):
+        http_get("/posts/1",timeout=0.001)
